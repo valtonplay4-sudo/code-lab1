@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLab · playground de linguagens</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2639 0%, #0f172a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(15, 25, 40, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 1.2rem 2rem;
+            border-bottom: 1px solid #2d3a5e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #b3d0ff;
+        }
+
+        .lang-count {
+            background: #2d3a5e;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #cddfff;
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        /* Painel esquerdo - lista de linguagens */
+        #painel-lista {
+            width: 300px;
+            background: #1e2a44;
+            border-radius: 28px;
+            border: 1px solid #334155;
+            box-shadow: 0 20px 30px -10px #00000055;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(4px);
+        }
+
+        .busca {
+            padding: 1rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .busca input {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            background: #0f1a2f;
+            border-radius: 40px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            outline: 1px solid #3d4e72;
+        }
+
+        .busca input:focus {
+            outline: 2px solid #3b82f6;
+        }
+
+        #lista-linguas {
+            flex: 1;
+            overflow-y: auto;
+            list-style: none;
+            padding: 0.8rem;
+            scrollbar-width: thin;
+            scrollbar-color: #3b82f6 #1e2a44;
+        }
+
+        #lista-linguas::-webkit-scrollbar {
+            width: 6px;
+        }
+        #lista-linguas::-webkit-scrollbar-track {
+            background: #1e2a44;
+        }
+        #lista-linguas::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        #lista-linguas li {
+            padding: 0.9rem 1.2rem;
+            margin: 0.2rem 0;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.15s;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #cbd5e1;
+        }
+
+        #lista-linguas li:hover {
+            background: #2b3a60;
+            border-color: #3b82f680;
+        }
+
+        #lista-linguas li.ativo {
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+            border-color: #60a5fa;
+            box-shadow: 0 8px 16px -6px #1e3a8a;
+        }
+
+        /* Painel direito */
+        #painel-principal {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow: hidden;
+        }
+
+        /* Card de descrição */
+        #card-descricao {
+            background: #1e2a44;
+            border-radius: 30px;
+            padding: 1.5rem 2rem;
+            border: 1px solid #334155;
+            box-shadow: 0 8px 18px -8px #000000;
+        }
+
+        #linguagem-nome {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #b3d0ff;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #linguagem-descricao {
+            color: #a0b9da;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Card editor */
+        #card-editor {
+            background: #1e2a44;
+            border-radius: 30px;
+            border: 1px solid #334155;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 1.2rem;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0 0.5rem;
+        }
+
+        .editor-header span {
+            background: #0f1a2f;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #a0b9da;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: #0f1a2f;
+            border: 1px solid #3d4e72;
+            color: #e2e8f0;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.15s;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            border-color: #60a5fa;
+            transform: scale(1.02);
+        }
+
+        #codigo {
+            width: 100%;
+            flex: 1;
+            background: #0f1a2f;
+            border: 1px solid #334155;
+            border-radius: 24px;
+            padding: 1.2rem;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            line-height: 1.6;
+        }
+
+        #codigo:focus {
+            border-color: #3b82f6;
+        }
+
+        /* Painel de saída */
+        #saida-container {
+            margin-top: 1rem;
+            background: #0f1a2f;
+            border-radius: 24px;
+            padding: 1rem 1.2rem;
+            border: 1px solid #334155;
+            max-height: 180px;
+            overflow-y: auto;
+            display: none;
+            scrollbar-width: thin;
+            scrollbar-color: #3b82f6 #0f1a2f;
+        }
+
+        #saida-container.visible {
+            display: block;
+        }
+
+        #saida-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #saida-container::-webkit-scrollbar-track {
+            background: #0f1a2f;
+        }
+        #saida-container::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        .saida-titulo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9bb8da;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        #saida-texto {
+            color: #cde1ff;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 13px;
+        }
+
+        .vazio {
+            color: #6b7f9f;
+            text-align: center;
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>✨ CodeLab · polyglot sandbox</h1>
+    <div class="lang-count" id="total-linguas">carregando...</div>
+</header>
+
+<main>
+    <!-- painel esquerdo: lista de linguagens -->
+    <div id="painel-lista">
+        <div class="busca">
+            <input type="text" id="filtro" placeholder="🔍 filtrar linguagem...">
+        </div>
+        <ul id="lista-linguas"></ul>
+    </div>
+
+    <!-- painel principal -->
+    <div id="painel-principal">
+        <div id="card-descricao">
+            <div id="linguagem-nome">👈 Selecione uma linguagem</div>
+            <div id="linguagem-descricao">Clique em qualquer linguagem da lista para ver um exemplo e uma descrição.</div>
+        </div>
+
+        <div id="card-editor">
+            <div class="editor-header">
+                <span><span>📄</span> código de exemplo</span>
+                <div class="botoes">
+                    <button class="btn" id="btn-executar"><span>▶</span> executar</button>
+                    <button class="btn" id="btn-download"><span>⬇</span> download</button>
+                </div>
+            </div>
+            <textarea id="codigo" placeholder="// Selecione uma linguagem para ver o código">// Selecione uma linguagem na lista ao lado</textarea>
+            <div id="saida-container">
+                <div class="saida-titulo"><span>⎇</span> SAÍDA</div>
+                <pre id="saida-texto"></pre>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // ------------------------------------------------------------
+    // BASE DE DADOS DAS LINGUAGENS
+    // ------------------------------------------------------------
+    const linguagens = [
+        {
+            nome: "Java",
+            descricao: "Linguagem orientada a objetos, robusta e portátil (JVM). Muito usada em aplicações empresariais e Android.",
+            codigo: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Olá, mundo!");
+    }
+}`
+        },
+        {
+            nome: "JavaScript",
+            descricao: "Linguagem de script para web, fundamental no front-end e back-end (Node.js).",
+            codigo: `// JavaScript
+console.log("Olá, mundo!");`
+        },
+        {
+            nome: "Python",
+            descricao: "Linguagem de alto nível, interpretada, com sintaxe simples. Muito usada em dados, IA e automação.",
+            codigo: `# Python
+print("Olá, mundo!")`
+        },
+        {
+            nome: "C",
+            descricao: "Linguagem procedural de baixo nível, base de muitas outras. Usada em sistemas operacionais e embarcados.",
+            codigo: `#include <stdio.h>
+int main() {
+    printf("Olá, mundo!\\n");
+    return 0;
+}`
+        },
+        {
+            nome: "C++",
+            descricao: "Extensão do C com orientação a objetos. Usada em jogos, sistemas de alta performance.",
+            codigo: `#include <iostream>
+int main() {
+    std::cout << "Olá, mundo!" << std::endl;
+    return 0;
+}`
+        },
+        {
+            nome: "C#",
+            descricao: "Linguagem moderna da Microsoft, muito usada com .NET e Unity.",
+            codigo: `using System;
+class Program {
+    static void Main() {
+        Console.WriteLine("Olá, mundo!");
+    }
+}`
+        },
+        {
+            nome: "PHP",
+            descricao: "Linguagem de script server-side, amplamente usada no desenvolvimento web.",
+            codigo: `<?php
+echo "Olá, mundo!";
+?>`
+        },
+        {
+            nome: "Ruby",
+            descricao: "Linguagem dinâmica, com sintaxe elegante. Conhecida pelo Rails.",
+            codigo: `puts "Olá, mundo!"`
+        },
+        {
+            nome: "Swift",
+            descricao: "Linguagem moderna da Apple para iOS/macOS.",
+            codigo: `print("Olá, mundo!")`
+        },
+        {
+            nome: "Kotlin",
+            descricao: "Linguagem moderna para JVM, preferida para Android.",
+            codigo: `fun main() {
+    println("Olá, mundo!")
+}`
+        },
+        {
+            nome: "Go",
+            descricao: "Linguagem compilada e concorrente do Google.",
+            codigo: `package main
+import "fmt"
+func main() {
+    fmt.Println("Olá, mundo!")
+}`
+        },
+        {
+            nome: "Rust",
+            descricao: "Linguagem de sistemas focada em segurança e performance.",
+            codigo: `fn main() {
+    println!("Olá, mundo!");
+}`
+        },
+        {
+            nome: "TypeScript",
+            descricao: "Superset do JavaScript com tipagem estática.",
+            codigo: `let mensagem: string = "Olá, mundo!";
+console.log(mensagem);`
+        },
+        {
+            nome: "HTML",
+            descricao: "Linguagem de marcação para estruturar páginas web.",
+            codigo: `<!DOCTYPE html>
+<html>
+<head><title>Exemplo</title></head>
+<body>
+    <h1>Olá, mundo!</h1>
+</body>
+</html>`
+        },
+        {
+            nome: "CSS",
+            descricao: "Linguagem de estilo para definir aparência de páginas.",
+            codigo: `body::after {
+    content: "Olá, mundo!";
+    color: blue;
+}`
+        },
+        {
+            nome: "SQL",
+            descricao: "Linguagem para consulta a bancos relacionais.",
+            codigo: `SELECT 'Olá, mundo!' AS Saudacao;`
+        },
+        {
+            nome: "R",
+            descricao: "Linguagem para estatística e análise de dados.",
+            codigo: `print("Olá, mundo!")`
+        },
+        {
+            nome: "Lua",
+            descricao: "Linguagem de script leve e embutível.",
+            codigo: `print("Olá, mundo!")`
+        },
+        {
+            nome: "Dart",
+            descricao: "Linguagem otimizada para UI, usada no Flutter.",
+            codigo: `void main() {
+    print('Olá, mundo!');
+}`
+        },
+        {
+            nome: "Shell Script",
+            descricao: "Script para terminal Unix/Linux.",
+            codigo: `#!/bin/bash
+echo "Olá, mundo!"`
+        }
+    ];
+
+    // Atualiza contador
+    document.getElementById('total-linguas').innerText = `📦 ${linguagens.length} linguagens`;
+
+    // Elementos DOM
+    const listaEl = document.getElementById('lista-linguas');
+    const filtroInput = document.getElementById('filtro');
+    const nomeEl = document.getElementById('linguagem-nome');
+    const descricaoEl = document.getElementById('linguagem-descricao');
+    const codigoTextarea = document.getElementById('codigo');
+    const saidaContainer = document.getElementById('saida-container');
+    const saidaTexto = document.getElementById('saida-texto');
+    const btnExecutar = document.getElementById('btn-executar');
+    const btnDownload = document.getElementById('btn-download');
+
+    // Função para esconder saída
+    function esconderSaida() {
+        saidaContainer.classList.remove('visible');
+        saidaTexto.innerText = '';
+    }
+
+    // Função para mostrar saída com mensagem
+    function mostrarSaida(mensagem) {
+        saidaContainer.classList.add('visible');
+        saidaTexto.innerText = mensagem;
+    }
+
+    // Renderizar lista de linguagens com filtro
+    function renderLista(filtro = '') {
+        const filtroLower = filtro.toLowerCase();
+        const filtradas = linguagens.filter(l => 
+            l.nome.toLowerCase().includes(filtroLower)
+        );
+
+        listaEl.innerHTML = '';
+        filtradas.forEach(lang => {
+            const li = document.createElement('li');
+            li.textContent = lang.nome;
+            li.dataset.nome = lang.nome;
+            li.addEventListener('click', () => {
+                // Remove ativo de todos
+                document.querySelectorAll('#lista-linguas li').forEach(el => el.classList.remove('ativo'));
+                li.classList.add('ativo');
+
+                // Atualiza descrição e código
+                nomeEl.innerHTML = `<span>🔹</span> ${lang.nome}`;
+                descricaoEl.textContent = lang.descricao;
+                codigoTextarea.value = lang.codigo;
+
+                // Esconde saída ao trocar de linguagem
+                esconderSaida();
+            });
+            listaEl.appendChild(li);
+        });
+
+        // Se não houver itens, mostra placeholder
+        if (filtradas.length === 0) {
+            const li = document.createElement('li');
+            li.textContent = 'Nenhuma linguagem encontrada';
+            li.style.cursor = 'default';
+            li.style.opacity = '0.6';
+            listaEl.appendChild(li);
+        }
+    }
+
+    // Render inicial
+    renderLista();
+
+    // Filtro
+    filtroInput.addEventListener('input', (e) => {
+        renderLista(e.target.value);
+    });
+
+    // ------------------------------------------------------------
+    // FUNÇÃO DE EXECUÇÃO (simulada, com detecção simples)
+    // ------------------------------------------------------------
+    function executarCodigo() {
+        const ativo = document.querySelector('#lista-linguas li.ativo');
+        if (!ativo) {
+            mostrarSaida('⚠️ Selecione uma linguagem primeiro.');
+            return;
+        }
+
+        const langNome = ativo.textContent;
+        const codigo = codigoTextarea.value;
+
+        // Simulação de saída baseada em palavras-chave (apenas para demonstração)
+        let saidaSimulada = '';
+
+        if (codigo.includes('print') || codigo.includes('println') || codigo.includes('console.log')) {
+            // Tenta extrair algo parecido com "Olá, mundo!"
+            const match = codigo.match(/["']([^"']*)["']/);
+            if (match) {
+                saidaSimulada = match[1];
+            } else {
+                saidaSimulada = 'Execução simulada: código rodou sem saída explícita.';
+            }
+        } else if (codigo.includes('System.out')) {
+            const match = codigo.match(/"([^"]*)"/);
+            if (match) {
+                saidaSimulada = match[1];
+            } else {
+                saidaSimulada = 'Execução simulada (Java)';
+            }
+        } else if (codigo.includes('echo')) {
+            const match = codigo.match(/"([^"]*)"/);
+            if (match) {
+                saidaSimulada = match[1];
+            } else {
+                saidaSimulada = 'Execução simulada (PHP)';
+            }
+        } else {
+            saidaSimulada = `[Execução simulada para ${langNome}]\n\n` + 
+                `Código enviado (use o botão Download para salvar o arquivo).`;
+        }
+
+        // Se for HTML, exibe uma mensagem especial
+        if (langNome === 'HTML') {
+            saidaSimulada = 'HTML não gera saída no terminal. Abra o arquivo no navegador para visualizar.';
+        }
+        if (langNome === 'CSS') {
+            saidaSimulada = 'CSS é linguagem de estilo, não produz saída em console.';
+        }
+
+        mostrarSaida(saidaSimulada);
+    }
+
+    btnExecutar.addEventListener('click', executarCodigo);
+
+    // ------------------------------------------------------------
+    // DOWNLOAD DO CÓDIGO
+    // ------------------------------------------------------------
+    btnDownload.addEventListener('click', () => {
+        const codigo = codigoTextarea.value;
+        const ativo = document.querySelector('#lista-linguas li.ativo');
+        let nomeArquivo = 'codigo.txt';
+        if (ativo) {
+            const langNome = ativo.textContent;
+            const extensoes = {
+                'Java': '.java', 'JavaScript': '.js', 'Python': '.py', 'C': '.c', 'C++': '.cpp',
+                'C#': '.cs', 'PHP': '.php', 'Ruby': '.rb', 'Swift': '.swift', 'Kotlin': '.kt',
+                'Go': '.go', 'Rust': '.rs', 'TypeScript': '.ts', 'HTML': '.html', 'CSS': '.css',
+                'SQL': '.sql', 'R': '.r', 'Lua': '.lua', 'Dart': '.dart', 'Shell Script': '.sh'
+            };
+            const ext = extensoes[langNome] || '.txt';
+            nomeArquivo = langNome.replace(/\s+/g, '_') + ext;
+        }
+        const blob = new Blob([codigo], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = nomeArquivo;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    });
+</script>
+</body>
+</html>
